@@ -1,0 +1,51 @@
+name: Sproutling
+description: A tiny pixel pet for your GitHub profile README. Your commits keep it alive.
+author: sproutling
+branding:
+  icon: heart
+  color: green
+
+inputs:
+  username:
+    description: GitHub user whose activity feeds the pet
+    default: ${{ github.repository_owner }}
+  token:
+    description: Token used to read your contribution calendar
+    default: ${{ github.token }}
+  readme:
+    description: README file to update
+    default: README.md
+  pet-name:
+    description: Name of your pet
+    default: Sprout
+  commit:
+    description: Commit and push the README change
+    default: 'true'
+
+runs:
+  using: composite
+  steps:
+    - name: Update pet
+      shell: bash
+      run: node "${{ github.action_path }}/action/update.js"
+      env:
+        INPUT_USERNAME: ${{ inputs.username }}
+        INPUT_TOKEN: ${{ inputs.token }}
+        INPUT_README: ${{ inputs.readme }}
+        INPUT_PET_NAME: ${{ inputs.pet-name }}
+        ACTION_REPO: ${{ github.action_repository }}
+        ACTION_REF: ${{ github.action_ref }}
+
+    - name: Commit README
+      if: inputs.commit == 'true'
+      shell: bash
+      run: |
+        git config user.name "sproutling[bot]"
+        git config user.email "sproutling[bot]@users.noreply.github.com"
+        git add "${{ inputs.readme }}"
+        if git diff --cached --quiet; then
+          echo "No README change to commit"
+        else
+          git commit -m "🌱 sproutling: update pet"
+          git push
+        fi
