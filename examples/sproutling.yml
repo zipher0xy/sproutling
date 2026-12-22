@@ -1,0 +1,17 @@
+# Copy this file to  .github/workflows/sproutling.yml  in your profile repo (YOUR_USERNAME/YOUR_USERNAME).
+name: sproutling
+
+on:
+  schedule:
+    - cron: '17 6 * * *'   # every day
+  workflow_dispatch:        # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  pet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: YOUR_USERNAME/sproutling@main   # replace YOUR_USERNAME with the sproutling repo owner
